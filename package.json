@@ -1,1 +1,0 @@
-{"description":"Corex AI — personal AI assistant/chatbot/agent. Frontend + backend on one link; thin Android shell loads it.","engines":{"node":">=18"},"name":"corex-ai","private":true,"scripts":{"start":"node server/server.js","test":"node test/smoke.mjs"},"type":"commonjs","version":"0.1.0"}
