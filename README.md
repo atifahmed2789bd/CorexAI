@@ -27,14 +27,14 @@ Package: `aaa.corex.ai` · ফোন: Android 15
 - ভয়েসে শোনা ও বলা (Android অ্যাপে native, ব্রাউজারে Web Speech)
 - ক্লাউডে চ্যাট হিস্ট্রি (Gmail অ্যাকাউন্টের সাথে), হিস্ট্রি ডিলিটের অপশন
 - রিমাইন্ডার নোটিফিকেশন, নাম বলে অ্যাপ খোলা ("YouTube খোলো")
-- ফ্রি AI API দিয়ে শুরু (Gemini), provider/model env দিয়ে বদলানো যায়
+- AI শুধু **Groq API** (ফ্রি স্তর), model `GROQ_MODEL` env দিয়ে বদলানো যায়
 - **ডেমো মোড:** কোনো key না থাকলেও UI ও কমান্ডগুলো টেস্ট করা যায়
 
 ## লোকালি চালানো (টেস্ট)
 
 ```bash
-cd corex-ai
-node server/server.js        # http://localhost:3000
+cd corex-ai/backend
+npm start                    # http://localhost:3000  (node server.js)
 npm test                     # smoke test
 ```
 কোনো `npm install` লাগে না (zero dependency, Node 18+)।
@@ -42,11 +42,11 @@ npm test                     # smoke test
 ## তোমাকে যা যা করতে হবে (একবার, নিজের অ্যাকাউন্ট দিয়ে)
 
 > ⚠️ পাসওয়ার্ড, OTP বা API key কখনো চ্যাটে কাউকে দেবে না। Key শুধু
-> হোস্টিং সার্ভারের Environment Variables-এ বসাবে।
+> হোস্টিং সার্ভারের Environment Variables-এ বসাবে। (`.env.example` ফাইলটা `backend/` ফোল্ডারে আছে।)
 
-### ১) ফ্রি AI API key (Gemini)
-1. https://aistudio.google.com/apikey -তে যাও, নিজের Google অ্যাকাউন্টে লগইন করো।
-2. "Create API key" চাপ দাও, key-টা কপি করে রাখো (কারো সাথে শেয়ার করো না)।
+### ১) ফ্রি AI API key (Groq)
+1. https://console.groq.com/keys -তে যাও, অ্যাকাউন্ট খুলে লগইন করো।
+2. "Create API Key" চাপ দাও, key-টা কপি করে রাখো (কারো সাথে শেয়ার করো না)।
 
 ### ২) Firebase প্রজেক্ট (Gmail লগইন + ক্লাউড হিস্ট্রির ভিত্তি)
 1. https://console.firebase.google.com → "Add project" → নাম দাও `corex-ai`।
@@ -60,9 +60,10 @@ npm test                     # smoke test
 1. https://render.com -এ অ্যাকাউন্ট খোলো (GitHub দিয়ে সহজ)।
 2. এই `corex-ai` ফোল্ডারটা GitHub repo-তে তোলো (`.env` ফাইল তুলবে না!)।
 3. Render → **New → Web Service** → repo সিলেক্ট করো।
-   Build command: খালি · Start command: `node server/server.js`
+   Build command: খালি · Start command: `node backend/server.js`
+   (পুরো repo-টাই deploy হবে; backend একই লিঙ্কে `frontend/` ফোল্ডারটাও পরিবেশন করে।)
 4. **Environment**-এ এই ভেরিয়েবলগুলো বসাও (`.env.example` দেখো):
-   `AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`, `FIREBASE_PROJECT_ID=...`,
+   `GROQ_API_KEY=...`, `FIREBASE_PROJECT_ID=...`,
    `FIREBASE_API_KEY=...`, `FIREBASE_AUTH_DOMAIN=...`, `FIREBASE_APP_ID=...`,
    `AUTH_SECRET=`(লম্বা এলোমেলো লেখা), `ALLOW_DEMO_LOGIN=0`
 5. Deploy হলে একটা লিঙ্ক পাবে, যেমন `https://corex-ai.onrender.com` —
@@ -87,7 +88,7 @@ placeholder লিঙ্ক বসানো, আসল লিঙ্ক পাও
 - ফ্রি AI-এর দৈনিক সীমা শেষ হলে সেদিন উত্তর থামতে পারে।
 - হিস্ট্রি এখন সার্ভারের ফাইলে থাকে (অ্যাকাউন্ট অনুযায়ী আলাদা)।
   ফ্রি হোস্টিংয়ের ডিস্ক মুছে গেলে হিস্ট্রি হারাতে পারে — পরের ধাপে
-  Firestore-এ নেওয়া হবে (`server/store.js`-এ জায়গা তৈরি আছে)।
+  Firestore-এ নেওয়া হবে (`backend/store.js`-এ জায়গা তৈরি আছে)।
 - Android WebView-এর ভিতরে Google লগইন মাঝে মাঝে আটকায়; তখন
   native Google Sign-In (Credential Manager) যোগ করতে হবে (ধাপ ১.৫)।
   ব্রাউজারে লগইন ঠিকমতো কাজ করবে।
@@ -104,10 +105,16 @@ placeholder লিঙ্ক বসানো, আসল লিঙ্ক পাও
 
 ## ফোল্ডার পরিচিতি
 
-- `server/` — ব্যাকএন্ড (Node, zero dependency): `server.js` API+static,
-  `ai.js` AI provider, `auth.js` Google টোকেন যাচাই, `commands.js`
-  "AI-কে বলে নিয়ন্ত্রণ" + মোড রাউটিং, `store.js` হিস্ট্রি/পছন্দ
-- `public/` — ফ্রন্টএন্ড (ফোনে ক্যাশ হয়): চ্যাট UI, ভয়েস, ফটো, service worker
-- `android/` — ছোট্ট Kotlin খোলস: WebView + native bridge
-  (ভয়েস, রিমাইন্ডার, অ্যাপ খোলা), package `aaa.corex.ai`
-- `test/smoke.mjs` — অটোমেটিক টেস্ট (`npm test`)
+Repository-তে মাত্র ৩টা ফোল্ডার:
+
+- `backend/` — ব্যাকএন্ডের সব ফাইল (Node, zero dependency): `server.js`
+  API + frontend পরিবেশন, `ai.js` Groq API, `auth.js` Google টোকেন যাচাই,
+  `commands.js` "AI-কে বলে নিয়ন্ত্রণ" + মোড রাউটিং, `store.js` হিস্ট্রি/পছন্দ,
+  `package.json`, `.env.example`, `test/smoke.mjs` অটোমেটিক টেস্ট
+- `frontend/` — ফ্রন্টএন্ডের সব ফাইল (ফোনে ক্যাশ হয়), ডিজাইন আলাদা
+  আলাদা ফাইলে: `index.html`, `styles.css`, `app.js`, সাথে `sw.js`
+  (service worker), `manifest.webmanifest`, `icon.svg`
+- `android/` — আলাদা Android প্রজেক্ট (Kotlin খোলস: WebView + native
+  bridge — ভয়েস, রিমাইন্ডার, অ্যাপ খোলা), package `aaa.corex.ai`।
+  এই ফোল্ডারটা যেকোনো app builder / Android Studio দিয়ে খুলে অ্যাপ
+  বিল্ড করা যাবে।

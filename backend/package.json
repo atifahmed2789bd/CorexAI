@@ -1,0 +1,1 @@
+{"description":"Corex AI backend — serves the frontend (../frontend) and the API on one link. Groq API only; thin Android shell loads it.","engines":{"node":">=18"},"name":"corex-ai-backend","private":true,"scripts":{"start":"node server.js","test":"node test/smoke.mjs"},"type":"commonjs","version":"0.1.0"}

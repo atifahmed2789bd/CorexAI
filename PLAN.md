@@ -15,7 +15,7 @@
 - ফটো দেখতে পারবে (আপলোড/ক্যামেরা), ভয়েসে শুনবে ও বলবে, রিমাইন্ডার দেবে।
 - সব অ্যাপই সমান গুরুত্বপূর্ণ — কোনো একটা অ্যাপের জন্য নয়, সাধারণ (generic) Agent হবে।
 - সব ভাষা: যে ভাষায় বলা হবে, সেই ভাষায় উত্তর (বড় ভাষাগুলোতে মান সবচেয়ে ভালো; ভয়েস সব ভাষায় সমান নাও হতে পারে)।
-- ফ্রি AI API দিয়ে শুরু; পরে ভালো মডেলে বদলানো যাবে এমন কাঠামো।
+- AI শুধু **Groq API** (ফ্রি স্তর দিয়ে শুরু); Gemini ব্যবহার হবে না। Model `GROQ_MODEL` env দিয়ে বদলানো যাবে।
 - চ্যাট হিস্ট্রি/স্মৃতি Gmail অ্যাকাউন্টের সাথে ক্লাউডে; হিস্ট্রি ডিলিটের অপশন থাকবে।
 - Gemini-র মতো হোম ও লক স্ক্রিন থেকে ডাকা যাবে (Android default assistant হিসেবে সেট করে)।
 - **সব নিয়ন্ত্রণ AI-এর হাতে, ম্যানুয়াল অন/অফ নয়:** অ্যাপের ভিতরে সেটিংসের টগল/সুইচ থাকবে না; সবকিছু AI-কে বলে/লিখে নিয়ন্ত্রণ করা হবে। যেমন "ভয়েস অন কর" বললে উত্তর ভয়েসে বলবে, "বলার দরকার নেই, শুধু লিখে পাঠাও" বললে শুধু লেখা পাঠাবে। এভাবে ভাষা, বলার গতি, ডার্ক/লাইট, রিমাইন্ডারের ধরনসহ সব পছন্দ AI-কে বললেই বদলাবে, আর AI সেই পছন্দ ক্লাউডে মনে রাখবে।
@@ -40,7 +40,7 @@
 ## প্রস্তাবিত প্রযুক্তি
 - ছোট Native Android (Kotlin) খোলস + WebView-তে হোস্ট করা ফ্রন্টএন্ড (ক্যাশসহ)।
 - একই সার্ভারে ব্যাকএন্ড API; Firebase Authentication (Google Sign-In) + Firestore (ক্লাউড হিস্ট্রি), ফ্রি স্তর দিয়ে শুরু।
-- ফ্রি AI API (ছবি বোঝে এমন মডেল), API key শুধু ব্যাকএন্ডে; কখনো চ্যাটে পাসওয়ার্ড/OTP দেওয়া যাবে না।
+- শুধু Groq API (ছবি বোঝে এমন vision মডেল, ডিফল্ট `qwen/qwen3.8-27b`), API key (`GROQ_API_KEY`) শুধু ব্যাকএন্ডে; কখনো চ্যাটে পাসওয়ার্ড/OTP দেওয়া যাবে না।
 - Android SpeechRecognizer (শোনা) + TextToSpeech (বলা), native খোলসের মাধ্যমে।
 
 ## ধাপে ধাপে বানানো
@@ -53,11 +53,12 @@ Accessibility দিয়ে অন্য অ্যাপে ট্যাপ/�
 
 ## বানানো শুরুর আগে লাগবে
 - তোমার ফোনের Android ভার্সন: ১৫ (ফোনের মডেল এখনো জানা হয়নি; টেস্টের সময় লাগতে পারে)।
-- Firebase প্রজেক্ট ও ফ্রি AI API key সেটআপ — ধাপে ধাপে গাইড করা হবে, তোমার Google অ্যাকাউন্ট দিয়েই হবে।
+- Firebase প্রজেক্ট ও ফ্রি Groq API key (console.groq.com) সেটআপ — ধাপে ধাপে গাইড করা হবে, তোমার নিজের অ্যাকাউন্ট দিয়েই হবে।
 
 ## Build status (2026-12-25, phase 1)
 - Backend+frontend built in this folder: zero-dependency Node server
-  (`server/`), vanilla JS frontend with service-worker caching (`public/`),
+  (`backend/`), separate HTML/CSS/JS frontend with service-worker caching
+  (`frontend/`),
   demo mode when no keys are set. Smoke tests pass (`npm test`):
   frontend/SW served, config, 401 unauthenticated, demo chat (Bengali),
   voice on/off + theme preference commands, open-app + reminder actions,
@@ -71,8 +72,18 @@ Accessibility দিয়ে অন্য অ্যাপে ট্যাপ/�
   build environment (Java network access blocked by policy), so the APK
   was built manually via `android/manual-build.sh` (kotlinc+aapt2+d8).
 - NOT done / needs user: free hosting deploy, Firebase project +
-  Google Sign-In config, free Gemini API key, authorized domain,
+  Google Sign-In config, free Groq API key, authorized domain,
   rebuild APK with real link, on-phone test. See README.md steps.
 - Known limits: history in server JSON file (Firestore = phase 1.5),
   Google sign-in inside WebView may need native Credential Manager
   (phase 1.5), free AI daily limits.
+
+- Restructure (2026-12-25, user decision): Gemini removed — Groq API only
+  (`GROQ_API_KEY`/`GROQ_MODEL`, default vision model `qwen/qwen3.8-27b`,
+  endpoint `https://api.groq.com/openai/v1/chat/completions`, photo via
+  `image_url` base64 data URI; demo mode when no key). Repository now has
+  exactly three top-level folders: `backend/` (all backend files incl.
+  package.json, .env.example, tests), `frontend/` (index.html, styles.css,
+  app.js, service worker, manifest, icon), `android/` (standalone Android
+  project, buildable with any app builder / Android Studio). Backend serves
+  `../frontend` on the same link; start with `node backend/server.js`.
