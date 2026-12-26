@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$JAVA_HOME/bin:$PATH"
-COREX_URL="${COREX_URL:-https://YOUR-COREX-LINK.example.com}"
+COREX_URL="${COREX_URL:-https://corexai.atifahmed2789.workers.dev}"
 BT="$ANDROID_HOME/build-tools/35.0.0"
 ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
 BUILD=app/build/manual

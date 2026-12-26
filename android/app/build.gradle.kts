@@ -14,7 +14,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         val corexUrl = (project.findProperty("corexUrl") as String?)
-            ?: "https://YOUR-COREX-LINK.example.com"
+            ?: "https://corexai.atifahmed2789.workers.dev"
         buildConfigField("String", "COREX_URL", "\"$corexUrl\"")
     }
 
