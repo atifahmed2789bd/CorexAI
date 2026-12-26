@@ -5,7 +5,7 @@
 # deploy command "npx wrangler deploy". See README.md (Bengali steps).
 # Secrets (GROQ_API_KEY, AUTH_SECRET) and Firebase values are set in the
 # dashboard (Settings > Variables and Secrets) — never in this repo.
-name = "corex-ai"
+name = "corexai"
 main = "worker.js"
 compatibility_date = "2026-12-26"
 # Keep dashboard-set variables/secrets across Git deploys.

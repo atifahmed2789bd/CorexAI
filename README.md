@@ -63,14 +63,14 @@ Cloudflare ফ্রি-তে সাইট ঘুমিয়ে পড়ে �
    (Connect to Git) বেছে GitHub যুক্ত করো, শুধু `CorexAI` repo-টা
    select করো।
 3. সেটিংস ঠিক এভাবে দাও:
-   - Project name: `corex-ai`
+   - Project name: `corexai`
    - Production branch: `main`
    - Root directory: `backend`
    - Build command: **খালি রাখো**
    - Deploy command: `npx wrangler deploy`
 4. **Deploy** চাপ দাও। চ্যাট হিস্ট্রির জায়গা (KV) Cloudflare নিজেই
    বানিয়ে নেবে — আলাদা করে কিছু করতে হবে না।
-5. Deploy শেষে `corex-ai` Worker-টা খুলে **Settings → Variables and
+5. Deploy শেষে `corexai` Worker-টা খুলে **Settings → Variables and
    Secrets**-এ এই মানগুলো যোগ করো (Render-এর Environment থেকে
    Firebase মানগুলো কপি করে আনতে পারো):
    `GROQ_API_KEY` (Secret), `AUTH_SECRET` (Secret — লম্বা এলোমেলো
@@ -80,7 +80,7 @@ Cloudflare ফ্রি-তে সাইট ঘুমিয়ে পড়ে �
    `ALLOW_DEMO_LOGIN=0` আগেই বসানো আছে।
 6. আবার Deploy করো (বা GitHub-এ ছোট্ট একটা commit push করলেই
    নিজে deploy হবে)। লিঙ্ক পাবে যেমন
-   `https://corex-ai.<তোমার-নাম>.workers.dev` — এটাই অ্যাপের লিঙ্ক।
+   `https://corexai.atifahmed2789.workers.dev` — এটাই অ্যাপের লিঙ্ক।
 7. Firebase-এ **Authentication → Settings → Authorized domains**-এ
    ওই workers.dev ডোমেইনটা যোগ করো, নাহলে Google লগইনে error আসবে।
 8. ব্রাউজারে লিঙ্কটা খুলে Gmail দিয়ে লগইন করে টেস্ট করো।
