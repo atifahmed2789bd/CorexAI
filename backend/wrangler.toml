@@ -1,0 +1,29 @@
+# Corex AI on Cloudflare Workers (free tier) — one workers.dev link serves
+# the frontend (static assets) + backend API (/api/*).
+# Deploy: Cloudflare dashboard > Workers & Pages > Create > import the
+# CorexAI GitHub repo, root directory "backend", build command empty,
+# deploy command "npx wrangler deploy". See README.md (Bengali steps).
+# Secrets (GROQ_API_KEY, AUTH_SECRET) and Firebase values are set in the
+# dashboard (Settings > Variables and Secrets) — never in this repo.
+name = "corex-ai"
+main = "worker.js"
+compatibility_date = "2026-12-26"
+# Keep dashboard-set variables/secrets across Git deploys.
+keep_vars = true
+
+[vars]
+ALLOW_DEMO_LOGIN = "0"
+GROQ_MODEL = "qwen/qwen3.8-27b"
+
+# Chat history + preferences per Google account (free tier).
+# No id on purpose: Cloudflare auto-provisions the KV namespace on the
+# first dashboard/Git deploy and binds it as COREX_KV.
+[[kv_namespaces]]
+binding = "COREX_KV"
+
+# Frontend files, served on the same link. Only /api/* runs the Worker.
+[assets]
+directory = "../frontend"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "single-page-application"

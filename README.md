@@ -56,19 +56,40 @@ npm test                     # smoke test
 4. **Authentication → Settings → Authorized domains**-এ তোমার হোস্টিং
    লিঙ্কের ডোমেইনটা যোগ করো (নিচের ধাপ ৩-এর পর)।
 
-### ৩) ফ্রি হোস্টিংয়ে এক লিঙ্কে তোলা (যেমন Render)
-1. https://render.com -এ অ্যাকাউন্ট খোলো (GitHub দিয়ে সহজ)।
-2. এই `corex-ai` ফোল্ডারটা GitHub repo-তে তোলো (`.env` ফাইল তুলবে না!)।
-3. Render → **New → Web Service** → repo সিলেক্ট করো।
-   Build command: খালি · Start command: `node backend/server.js`
-   (পুরো repo-টাই deploy হবে; backend একই লিঙ্কে `frontend/` ফোল্ডারটাও পরিবেশন করে।)
-4. **Environment**-এ এই ভেরিয়েবলগুলো বসাও (`.env.example` দেখো):
-   `GROQ_API_KEY=...`, `FIREBASE_PROJECT_ID=...`,
-   `FIREBASE_API_KEY=...`, `FIREBASE_AUTH_DOMAIN=...`, `FIREBASE_APP_ID=...`,
-   `AUTH_SECRET=`(লম্বা এলোমেলো লেখা), `ALLOW_DEMO_LOGIN=0`
-5. Deploy হলে একটা লিঙ্ক পাবে, যেমন `https://corex-ai.onrender.com` —
-   এটাই তোমার অ্যাপের লিঙ্ক। ব্রাউজারে খুলে Gmail দিয়ে লগইন করে টেস্ট করো।
-   (ফ্রি হোস্টিংয়ে প্রথমবার খুলতে একটু দেরি হতে পারে, এটা স্বাভাবিক।)
+### ৩) ফ্রি হোস্টিংয়ে এক লিঙ্কে তোলা (Cloudflare — মূল পথ)
+Cloudflare ফ্রি-তে সাইট ঘুমিয়ে পড়ে না, তাই প্রথমবার খুলতেও দেরি হয় না।
+1. https://dash.cloudflare.com -এ অ্যাকাউন্ট খুলে লগইন করো।
+2. বাম মেনু **Workers & Pages → Create → Import a repository**
+   (Connect to Git) বেছে GitHub যুক্ত করো, শুধু `CorexAI` repo-টা
+   select করো।
+3. সেটিংস ঠিক এভাবে দাও:
+   - Project name: `corex-ai`
+   - Production branch: `main`
+   - Root directory: `backend`
+   - Build command: **খালি রাখো**
+   - Deploy command: `npx wrangler deploy`
+4. **Deploy** চাপ দাও। চ্যাট হিস্ট্রির জায়গা (KV) Cloudflare নিজেই
+   বানিয়ে নেবে — আলাদা করে কিছু করতে হবে না।
+5. Deploy শেষে `corex-ai` Worker-টা খুলে **Settings → Variables and
+   Secrets**-এ এই মানগুলো যোগ করো (Render-এর Environment থেকে
+   Firebase মানগুলো কপি করে আনতে পারো):
+   `GROQ_API_KEY` (Secret), `AUTH_SECRET` (Secret — লম্বা এলোমেলো
+   লেখা), `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`,
+   `FIREBASE_AUTH_DOMAIN`, `FIREBASE_APP_ID`,
+   `FIREBASE_MESSAGING_SENDER_ID`।
+   `ALLOW_DEMO_LOGIN=0` আগেই বসানো আছে।
+6. আবার Deploy করো (বা GitHub-এ ছোট্ট একটা commit push করলেই
+   নিজে deploy হবে)। লিঙ্ক পাবে যেমন
+   `https://corex-ai.<তোমার-নাম>.workers.dev` — এটাই অ্যাপের লিঙ্ক।
+7. Firebase-এ **Authentication → Settings → Authorized domains**-এ
+   ওই workers.dev ডোমেইনটা যোগ করো, নাহলে Google লগইনে error আসবে।
+8. ব্রাউজারে লিঙ্কটা খুলে Gmail দিয়ে লগইন করে টেস্ট করো।
+
+> বিকল্প (fallback): Render-এও চলবে — repo-তে `render.yaml` আছে,
+> Render → New → Blueprint → CorexAI repo, তারপর Environment-এ
+> একই মানগুলো বসালেই হবে (start command নিজে বসে যাবে:
+> `node backend/server.js`)। তবে Render ফ্রি-তে সাইট ঘুমিয়ে পড়ে,
+> প্রথমবার খুলতে দেরি হয়।
 
 ### ৪) Android অ্যাপ (APK) বানানো
 লিঙ্কটা পাওয়ার পর APK-তে সেই লিঙ্ক বসাতে হয়:
@@ -86,9 +107,9 @@ placeholder লিঙ্ক বসানো, আসল লিঙ্ক পাও
 ## জানা সীমাবদ্ধতা (সত্যি কথা)
 
 - ফ্রি AI-এর দৈনিক সীমা শেষ হলে সেদিন উত্তর থামতে পারে।
-- হিস্ট্রি এখন সার্ভারের ফাইলে থাকে (অ্যাকাউন্ট অনুযায়ী আলাদা)।
-  ফ্রি হোস্টিংয়ের ডিস্ক মুছে গেলে হিস্ট্রি হারাতে পারে — পরের ধাপে
-  Firestore-এ নেওয়া হবে (`backend/store.js`-এ জায়গা তৈরি আছে)।
+- Cloudflare-এ হিস্ট্রি KV-তে থাকে (অ্যাকাউন্ট অনুযায়ী আলাদা, ফ্রি)।
+  Render fallback-এ হিস্ট্রি সার্ভারের ফাইলে থাকে, ডিস্ক মুছে গেলে
+  হারাতে পারে।
 - Android WebView-এর ভিতরে Google লগইন মাঝে মাঝে আটকায়; তখন
   native Google Sign-In (Credential Manager) যোগ করতে হবে (ধাপ ১.৫)।
   ব্রাউজারে লগইন ঠিকমতো কাজ করবে।
@@ -107,10 +128,11 @@ placeholder লিঙ্ক বসানো, আসল লিঙ্ক পাও
 
 Repository-তে মাত্র ৩টা ফোল্ডার:
 
-- `backend/` — ব্যাকএন্ডের সব ফাইল (Node, zero dependency): `server.js`
-  API + frontend পরিবেশন, `ai.js` Groq API, `auth.js` Google টোকেন যাচাই,
-  `commands.js` "AI-কে বলে নিয়ন্ত্রণ" + মোড রাউটিং, `store.js` হিস্ট্রি/পছন্দ,
-  `package.json`, `.env.example`, `test/smoke.mjs` অটোমেটিক টেস্ট
+- `backend/` — ব্যাকএন্ডের সব ফাইল: `worker.js` + `wrangler.toml`
+  Cloudflare Workers (মূল হোস্টিং, হিস্ট্রি KV-তে), `server.js` + `ai.js`
+  + `auth.js` + `store.js` Node সার্ভার (Render fallback),
+  `commands.js` "AI-কে বলে নিয়ন্ত্রণ" + মোড রাউটিং (দুই জায়গাতেই ব্যবহৃত),
+  `package.json`, `.env.example`, `test/` অটোমেটিক টেস্ট
 - `frontend/` — ফ্রন্টএন্ডের সব ফাইল (ফোনে ক্যাশ হয়), ডিজাইন আলাদা
   আলাদা ফাইলে: `index.html`, `styles.css`, `app.js`, সাথে `sw.js`
   (service worker), `manifest.webmanifest`, `icon.svg`

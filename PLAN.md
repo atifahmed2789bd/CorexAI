@@ -87,3 +87,20 @@ Accessibility দিয়ে অন্য অ্যাপে ট্যাপ/�
   app.js, service worker, manifest, icon), `android/` (standalone Android
   project, buildable with any app builder / Android Studio). Backend serves
   `../frontend` on the same link; start with `node backend/server.js`.
+
+- Cloudflare migration (2026-12-26, user decision): backend ported to
+  Cloudflare Workers free tier — `backend/worker.js` (same API contract,
+  Firebase RS256 verify via Google JWK + WebCrypto, Groq fetch, demo mode
+  without key, demo login only when ALLOW_DEMO_LOGIN=1) +
+  `backend/wrangler.toml` (static assets from `../frontend`,
+  `run_worker_first=["/api/*"]`, `keep_vars=true`, KV binding `COREX_KV`
+  declared without id so Cloudflare auto-provisions it on dashboard/Git
+  deploy). History+prefs per account in Workers KV; chat still works
+  without the binding (ephemeral). Node server + render.yaml kept as
+  Render fallback (live: https://corex-ai-u4bz.onrender.com/, Firebase
+  project aaa-corex-ai, GROQ_API_KEY not yet set there). Worker tests
+  (23 checks, mock KV/fetch) and Node smoke tests pass. NOT done: user
+  must import the repo in dash.cloudflare.com (root directory `backend`,
+  deploy `npx wrangler deploy`), set GROQ_API_KEY/AUTH_SECRET/Firebase
+  vars in dashboard, authorize the workers.dev domain in Firebase Auth,
+  then rebuild APK with the workers.dev link.
