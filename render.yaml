@@ -1,0 +1,30 @@
+# Corex AI — Render Blueprint (free hosting, one link for frontend + backend)
+# In Render: New > Blueprint > select the CorexAI repository.
+# Render will ask for the sync:false values below; secrets are never stored here.
+services:
+  - type: web
+    name: corex-ai
+    runtime: node
+    plan: free
+    region: singapore
+    startCommand: node backend/server.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ALLOW_DEMO_LOGIN
+        value: "0"
